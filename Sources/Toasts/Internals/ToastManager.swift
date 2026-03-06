@@ -62,10 +62,10 @@ internal final class ToastManager: ObservableObject {
   @discardableResult
   internal func append<V>(
     message: String,
-    task: sending () async throws -> sending V,
+    task: () async throws -> V,
     onSuccess: (V) -> ToastValue,
     onFailure: (any Error) -> ToastValue
-  ) async throws -> sending V {
+  ) async throws -> V {
     let model = append(ToastValue(icon: LoadingView(), message: message, duration: nil, haptic: nil))
     do {
       let value = try await task()
