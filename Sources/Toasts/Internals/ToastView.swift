@@ -7,13 +7,28 @@ internal struct ToastView: View {
   private var isDark: Bool { colorScheme == .dark }
 
   var body: some View {
-    main
-      ._background {
-        Capsule().fill(Color.toastBackground)
-      }
-      .frame(height: 48)
-      .compositingGroup()
-      .shadow(color: .primary.opacity(isDark ? 0.0 : 0.1), radius: 16, y: 8.0)
+    if #available(iOS 26.0, *) {
+      main
+        .glassEffect(.regular.interactive(true))
+        .frame(minHeight: 48)
+        .fixedSize(horizontal: false, vertical: true)
+        .compositingGroup()
+        .shadow(
+          color: .primary.opacity(isDark ? 0.0 : 0.1),
+          radius: 16,
+          y: 8
+        )
+    } else {
+      main
+        ._background {
+          RoundedRectangle(cornerRadius: 24, style: .continuous)
+            .fill(Color.toastBackground)
+        }
+        .frame(minHeight: 48)
+        .fixedSize(horizontal: false, vertical: true)
+        .compositingGroup()
+        .shadow(color: .primary.opacity(isDark ? 0.0 : 0.1), radius: 16, y: 8.0)
+    }
   }
 
   private var main: some View {
@@ -21,14 +36,14 @@ internal struct ToastView: View {
       if let icon = model.icon {
         icon
           .frame(width: 19, height: 19)
+          ._foregroundColor(.primary)
           .padding(.leading, 15)
       } else {
         Color.clear
           .frame(width: 14)
       }
       Text(model.message)
-        .lineLimit(1)
-        .truncationMode(.tail)
+        .padding(.vertical, 12)
         .id(model.message)
         .transition(.asymmetric(
             insertion: .opacity
@@ -83,27 +98,7 @@ internal struct ToastView: View {
         value:
           .init(
             icon: Image(systemName: "info.circle"),
-            message: "This is a toast message",
-            button: .init(title: "Action", action: {})
-          )
-      )
-    )
-    ToastView(
-      model: .init(
-        value:
-          .init(
-            icon: Image(systemName: "info.circle"),
-            message: "This is a toast message",
-            button: nil
-          )
-      )
-    )
-    ToastView(
-      model: .init(
-        value:
-          .init(
-            icon: nil,
-            message: "This is a toast message",
+            message: "A powerful notification system for SwiftUI with toasts, progress overlays, and dialogs.",
             button: nil
           )
       )
@@ -119,7 +114,7 @@ internal struct ToastView: View {
       )
     )
   }
-  return VStack {
+  return ScrollView {
     group
     group
       .padding(20)
